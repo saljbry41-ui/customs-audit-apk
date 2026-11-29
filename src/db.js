@@ -1,5 +1,4 @@
 
-cat << 'EOF' > src/db.js
 import { CapacitorSQLite, SQLiteConnection } from '@capacitor-community/sqlite';
 
 const sqlite = new SQLiteConnection(CapacitorSQLite);
