@@ -49,7 +49,7 @@ export const ReportEngine = {
     let rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '-' });
     if (!rows.length) throw new Error('الملف فارغ.');
 
-    const rawCols = Object.keys(rows[0]).map(c => String(c).trim());
+    const rawCols = Object.keys(rows[0]).map(c => String(c).trim()).filter(Boolean);
     const tblName = `${sanitizeName(groupName)}__${sanitizeName(file.name.replace(/\.[^.]+$/, ''))}`;
     const allCols = [...rawCols, 'id', 'تاريخ_الترحيل_النظام'];
 
@@ -87,7 +87,7 @@ export const ReportEngine = {
         const res = await db.query(`SELECT * FROM [${tbl}] LIMIT 500 OFFSET ${offset};`);
         const chunk = res.values || [];
         if (!chunk.length) break;
-        rawRows = rawRows.concat(chunk);
+        rawRows.push(...chunk.filter(r => r && typeof r === "object"));
         if (chunk.length < 500) break;
         offset += 500;
       }
