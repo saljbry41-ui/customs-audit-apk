@@ -49,7 +49,7 @@ export const ReportEngine = {
     let rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '-' });
     if (!rows.length) throw new Error('الملف فارغ.');
 
-    const rawCols = Object.keys(rows[0]).map(c => String(c).trim()).filter(Boolean);
+    const rawCols = Object.keys(rows[0]).map((c, idx) => String(c).trim() || `عمود_${idx + 1}`);
     const tblName = `${sanitizeName(groupName)}__${sanitizeName(file.name.replace(/\.[^.]+$/, ''))}`;
     const allCols = [...rawCols, 'id', 'تاريخ_الترحيل_النظام'];
 
@@ -84,12 +84,12 @@ export const ReportEngine = {
     for (const tbl of tables) {
       let offset = 0;
       while (true) {
-        const res = await db.query(`SELECT * FROM [${tbl}] LIMIT 500 OFFSET ${offset};`);
+        const res = await db.query(`SELECT * FROM [${tbl}] LIMIT 100 OFFSET ${offset};`);
         const chunk = res.values || [];
         if (!chunk.length) break;
         rawRows.push(...chunk.filter(r => r && typeof r === "object"));
-        if (chunk.length < 500) break;
-        offset += 500;
+        if (chunk.length < 100) break;
+        offset += 100;
       }
     }
     if (!rawRows.length) throw new Error(`لا توجد سجلات خام لتجميعها في [${groupName}].`);
