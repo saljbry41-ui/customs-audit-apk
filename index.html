@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>تدقيق وتحليل البيانات الجمركية الآلية</title>
+<style>
+  :root {
+    --primary: #1E293B;
+    --primary-dark: #0F172A;
+    --accent: #2563EB;
+    --teal: #0D9488;
+    --orange: #D35400;
+    --warning: #D97706;
+    --danger: #DC2626;
+    --success: #16A34A;
+    --bg: #F3F6FA;
+    --card: #FFFFFF;
+    --border: #CBD5E1;
+    --text: #0F172A;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .svg-ico {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: middle;
+    transition: transform 0.18s ease, color 0.18s ease, stroke 0.18s ease;
+  }
+  .svg-ico-lg { width: 24px; height: 24px; margin-bottom: 6px; }
+  .svg-ico-kpi { width: 18px; height: 18px; margin-bottom: 4px; opacity: 0.92; }
+  button:hover .svg-ico, .card-3d:hover .svg-ico-lg { transform: scale(1.1); }
+  button:active .svg-ico, .card-3d:active .svg-ico-lg { transform: scale(0.94); }
+  .container { max-width: 960px; margin: 0 auto; padding: 14px 12px 36px; }
+  .container.full-bleed { max-width: 100%; padding: 0; }
+  .view { display: none; }
+  .view.active { display: block; animation: fadeInView 0.18s ease; }
+  @keyframes fadeInView {
+    from { opacity: 0.5; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero-card {
+    background: var(--primary);
+    color: #fff;
+    border-radius: 12px;
+    padding: 18px 14px;
+    text-align: center;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 0 #0F172A, 0 6px 12px rgba(0,0,0,0.16);
+    border-top: 1px solid rgba(255,255,255,0.16);
+  }
+  .hero-card h2 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+  .hero-card p { margin: 0; font-size: 12px; color: #BFD7EE; }
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+  .kpi-card {
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 13px 6px;
+    text-align: center;
+    box-shadow: 0 3px 0 #CBD5E1;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 5px 0 #CBD5E1; }
+  .kpi-num { font-size: 20px; font-weight: 800; line-height: 1.2; }
+  .kpi-lbl { font-size: 11px; color: #475569; margin-top: 5px; font-weight: 600; }
+  .sec-heading {
+    font-size: 13px; font-weight: 700; color: #334761;
+    text-align: right; margin: 6px 2px 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .grid-2x2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+  .card-3d {
+    border: 0; border-radius: 12px; padding: 16px 8px; min-height: 92px;
+    color: #fff; text-align: center; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border-top: 1px solid rgba(255,255,255,0.28);
+    transition: transform 0.1s ease, filter 0.15s ease;
+    font-family: inherit;
+  }
+  .card-3d:hover { filter: brightness(1.05); }
+  .card-3d:active { transform: translateY(3px); }
+  .card-3d.blue { background: var(--accent); box-shadow: 0 5px 0 #143681; }
+  .card-3d.teal { background: var(--teal); box-shadow: 0 5px 0 #07524B; }
+  .card-3d.slate { background: var(--primary); box-shadow: 0 5px 0 #0C121B; }
+  .card-3d.red { background: var(--danger); box-shadow: 0 5px 0 #791515; }
+  .card-3d.orange { background: var(--orange); box-shadow: 0 5px 0 #742E00; }
+  .card-3d.amber { background: var(--warning); box-shadow: 0 5px 0 #774103; }
+  .card-3d .t { font-size: 14px; font-weight: 700; }
+  .card-3d .s { font-size: 10.5px; color: #E2E8F0; margin-top: 4px; }
+  .btn-back-full {
+    width: 100%; padding: 12px; border: 0; border-radius: 6px;
+    background: #40526B; color: #fff; font-weight: 700; font-size: 13.5px;
+    cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-back-full:hover { background: #334257; }
+  .ana-panel-top { background: var(--primary); padding: 6px; display: flex; flex-direction: column; gap: 5px; }
+  .ana-title-banner {
+    background: #192433; color: #FDE047; text-align: center; padding: 7px 10px;
+    border-radius: 6px; font-weight: 700; font-size: 12.5px;
+    border: 1px solid rgba(255,255,255,0.12);
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .ana-row-actions { display: grid; grid-template-columns: 1fr 1.2fr 0.85fr; gap: 5px; }
+  .ana-row-search { display: flex; gap: 4px; background: #1F2938; padding: 4px; border-radius: 6px; align-items: center; }
+  .ana-row-search input { flex: 1; min-width: 100px; border: 0; border-radius: 4px; padding: 7px 8px; font-size: 12px; font-family: inherit; }
+  .ana-row-search select { background: #384A66; color: #fff; border: 0; border-radius: 4px; padding: 7px 8px; font-size: 11px; font-family: inherit; }
+  .btn-flat {
+    border: 0; border-radius: 4px; padding: 8px 10px; color: #fff;
+    font-weight: 700; font-size: 12px; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    transition: filter 0.14s ease, transform 0.08s ease;
+  }
+  .btn-flat:hover { filter: brightness(1.08); }
+  .btn-flat:active { transform: translateY(1px); }
+  .bg-green { background: var(--success); }
+  .bg-teal { background: var(--teal); }
+  .bg-blue { background: var(--accent); }
+  .bg-slate { background: #40526B; }
+  .bg-red { background: var(--danger); }
+  .bg-warn { background: var(--warning); }
+  .bg-dark { background: var(--primary); }
+  .table-wrap { overflow: auto; max-height: calc(100vh - 225px); background: #fff; border-top: 1px solid #CBD5E1; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid #CBD5E1; padding: 7px 8px; text-align: center; font-size: 12px; white-space: nowrap; }
+  th { background: var(--primary); color: #fff; position: sticky; top: 0; z-index: 3; font-weight: 700; }
+  tbody tr.clickable:hover td { background: #EFF6FF; cursor: pointer; }
+  .exp-chk-btn {
+    width: 34px; height: 24px; border: 1px solid #CBD5E1; border-radius: 4px;
+    background: #F1F5F9; color: #64748B; font-weight: 700; font-size: 11px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; transition: all 0.14s ease;
+  }
+  .exp-chk-btn.checked { background: var(--success); border-color: var(--success); color: #fff; }
+  .ana-pag-bar {
+    display: flex; gap: 4px; padding: 5px; background: #EAEFF7;
+    align-items: center; justify-content: space-between; position: sticky; bottom: 0; z-index: 5;
+  }
+  .ana-pag-bar .btn-flat { padding: 7px 8px; font-size: 11.5px; }
+  .ana-pag-status { font-size: 12px; font-weight: 700; color: #1E293B; min-width: 62px; text-align: center; }
+  .ana-pag-bar input { width: 50px; padding: 6px 4px; border: 1px solid #CBD5E1; border-radius: 4px; text-align: center; font-size: 11px; }
+  .white-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px; margin-bottom: 14px; box-shadow: 0 3px 0 #CBD5E1; }
+  .white-card-title { text-align: center; font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .raw-wrap { background: #141923; min-height: 100vh; color: #fff; }
+  .raw-topbar { background: var(--primary); padding: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .raw-wrap .table-wrap { background: #161D26; border-color: #2D3748; max-height: calc(100vh - 60px); }
+  .raw-wrap td { color: #E2E8F0; border-color: #2D3748; }
+  .raw-wrap tbody tr:nth-child(even) td { background: #1E2530; }
+  .raw-wrap tbody tr:nth-child(odd) td { background: #161D26; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 80; display: none; align-items: center; justify-content: center; padding: 14px; }
+  .modal-backdrop.open { display: flex; }
+  .kivy-modal {
+    background: #191919; color: #fff; width: 100%; max-width: 440px; max-height: 86vh;
+    display: flex; flex-direction: column; border-radius: 6px; padding: 12px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.65); border: 1px solid rgba(255,255,255,0.08);
+  }
+  .kivy-modal-line { height: 2px; background: #38BDF8; margin-bottom: 12px; border-radius: 2px; }
+  .kivy-modal-title { text-align: center; font-size: 14px; font-weight: 700; margin-bottom: 12px; color: #fff; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .kivy-modal-body { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .kivy-inner-box { background: #1F2938; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .kivy-row { display: flex; align-items: center; gap: 8px; }
+  .kivy-row-label { font-size: 12.5px; color: #E2E8F0; flex: 1; text-align: right; display: flex; align-items: center; gap: 5px; }
+  .kivy-btn {
+    border: 0; border-radius: 4px; padding: 10px 10px; color: #fff; font-weight: 700; font-size: 13px;
+    cursor: pointer; font-family: inherit; text-align: center;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: filter 0.14s ease, transform 0.08s ease;
+  }
+  .kivy-btn:hover { filter: brightness(1.08); }
+  .kivy-btn:active { transform: translateY(1px); }
+  .kivy-input { width: 100%; padding: 10px; border-radius: 4px; border: 1px solid #475569; background: #fff; color: #0F172A; font-size: 13px; font-family: inherit; }
+  .chk-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #242E3D; padding: 7px 10px; border-radius: 4px; font-size: 12.5px; }
+  .chk-row label { display: flex; align-items: center; gap: 8px; flex: 1; cursor: pointer; }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #0F172A; color: #FDE047; border: 1px solid #38BDF8;
+    padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 12.5px;
+    z-index: 120; display: none; text-align: center; max-width: 90vw;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+  }
+</style>
+</head>
+<body>
+
+<svg id="svg-sprite" xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="ico-shield-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 13v2m3-4v4m3-6v6"/></symbol>
+  <symbol id="ico-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1v-9.5z"/></symbol>
+  <symbol id="ico-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></symbol>
+  <symbol id="ico-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></symbol>
+  <symbol id="ico-chevrons-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 18 13 12 7 6"/><polyline points="13 18 19 12 13 6"/></symbol>
+  <symbol id="ico-chevrons-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 18 11 12 17 6"/><polyline points="11 18 5 12 11 6"/></symbol>
+  <symbol id="ico-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
+  <symbol id="ico-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></symbol>
+  <symbol id="ico-file-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 11 17 15 13"/></symbol>
+  <symbol id="ico-analytics" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></symbol>
+  <symbol id="ico-import" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+  <symbol id="ico-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></symbol>
+  <symbol id="ico-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></symbol>
+  <symbol id="ico-excel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13l4 4m0-4l-4 4"/></symbol>
+  <symbol id="ico-list-report" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></symbol>
+  <symbol id="ico-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+  <symbol id="ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+  <symbol id="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+  <symbol id="ico-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="ico-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol>
+  <symbol id="ico-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></symbol>
+  <symbol id="ico-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6m4-6v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></symbol>
+  <symbol id="ico-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></symbol>
+  <symbol id="ico-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+  <symbol id="ico-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="ico-file-spreadsheet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></symbol>
+  <symbol id="ico-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol>
+  <symbol id="ico-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></symbol>
+  <symbol id="ico-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="ico-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+</svg>
+
+<section id="view-home" class="view active">
+  <div class="container">
+    <div class="hero-card">
+      <h2><svg class="svg-ico" style="width:20px;height:20px;color:#38BDF8"><use href="#ico-shield-chart"/></svg><span>نظام تدقيق وتحليل البيانات الجمركية الآلية</span></h2>
+      <p>لوحة المؤشرات والرقابة - معمارية التجميع الزمني</p>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi-card"><svg class="svg-ico svg-ico-kpi" style="color:var(--accent)"><use href="#ico-database"/></svg><div id="kpi-records" class="kpi-num" style="color:var(--accent)">0</div><div class="kpi-lbl">إجمالي السجلات</div></div>
+      <div class="kpi-card"><svg class="svg-ico svg-ico-kpi" style="color:var(--teal)"><use href="#ico-layers"/></svg><div id="kpi-groups" class="kpi-num" style="color:var(--teal)">0</div><div class="kpi-lbl">عدد المجموعات</div></div>
+      <div class="kpi-card"><svg class="svg-ico svg-ico-kpi" style="color:var(--warning)"><use href="#ico-file-check"/></svg><div id="kpi-reports" class="kpi-num" style="color:var(--warning)">0</div><div class="kpi-lbl">التقارير المجهزة</div></div>
+    </div>
+    <div class="sec-heading"><svg class="svg-ico" style="color:var(--accent)"><use href="#ico-grid"/></svg><span>لوحة العمليات والوظائف الأساسية</span></div>
+    <div class="grid-2x2">
+      <button class="card-3d blue" onclick="showView('analytics')"><svg class="svg-ico svg-ico-lg"><use href="#ico-analytics"/></svg><div class="t">التحليل والتجميع</div><div class="s">استعراض التقارير والمراحل الزمنية</div></button>
+      <button class="card-3d teal" onclick="showView('migration')"><svg class="svg-ico svg-ico-lg"><use href="#ico-import"/></svg><div class="t">ترحيل وفهرسة</div><div class="s">استيراد وتحديث ملفات البيانات</div></button>
+      <button class="card-3d slate" onclick="showView('settings')"><svg class="svg-ico svg-ico-lg"><use href="#ico-sliders"/></svg><div class="t">تخصيص الأعمدة</div><div class="s">إعدادات الحقول والمجموعات</div></button>
+      <button class="card-3d red" onclick="notify('تم حفظ جميع البيانات بأمان')"><svg class="svg-ico svg-ico-lg"><use href="#ico-power"/></svg><div class="t">خروج من النظام</div><div class="s">إغلاق وإنهاء التطبيق بأمان</div></button>
+    </div>
+  </div>
+</section>
+
+<section id="view-analytics" class="view">
+  <div class="container full-bleed">
+    <div class="ana-panel-top">
+      <div id="ana-title" class="ana-title-banner"><svg class="svg-ico" style="color:#FDE047"><use href="#ico-analytics"/></svg><span id="ana-title-text">لم يتم اختيار تقرير</span></div>
+      <div class="ana-row-actions">
+        <button class="btn-flat bg-green" onclick="exportGroupedExcel()"><svg class="svg-ico"><use href="#ico-excel"/></svg><span>تصدير Excel</span></button>
+        <button class="btn-flat bg-teal" onclick="openReportsPickerModal()"><svg class="svg-ico"><use href="#ico-list-report"/></svg><span>اختيار التقرير</span></button>
+        <button class="btn-flat bg-slate" onclick="showView('home')"><svg class="svg-ico"><use href="#ico-home"/></svg><span>الرئيسية</span></button>
+      </div>
+      <div class="ana-row-search">
+        <button class="btn-flat bg-blue" onclick="applyAnalyticsFilter()"><svg class="svg-ico"><use href="#ico-search"/></svg><span>بحث</span></button>
+        <select id="ana-search-col" onchange="applyAnalyticsFilter()"><option value="">الكل</option></select>
+        <input id="ana-search" type="text" placeholder="أدخل الرمز أو الصنف للبحث..." oninput="applyAnalyticsFilter()" />
+        <button class="btn-flat bg-slate" title="مسح البحث" onclick="clearAnalyticsSearch()"><svg class="svg-ico"><use href="#ico-close"/></svg></button>
+      </div>
+    </div>
+    <div class="table-wrap"><table><thead id="ana-thead"></thead><tbody id="ana-tbody"></tbody></table></div>
+    <div class="ana-pag-bar">
+      <button class="btn-flat bg-blue" onclick="jumpAnaPage()"><svg class="svg-ico"><use href="#ico-chevron-left"/></svg><span>انتقال</span></button>
+      <input id="ana-jump-input" type="number" min="1" placeholder="صفحة" />
+      <button class="btn-flat bg-dark" onclick="goAnaPage(999999)"><svg class="svg-ico"><use href="#ico-chevrons-left"/></svg></button>
+      <button class="btn-flat bg-dark" onclick="changeAnaPage(1)"><span>التالي</span><svg class="svg-ico"><use href="#ico-chevron-left"/></svg></button>
+      <span id="ana-page-info" class="ana-pag-status">1 of 1</span>
+      <button class="btn-flat bg-dark" onclick="changeAnaPage(-1)"><svg class="svg-ico"><use href="#ico-chevron-right"/></svg><span>السابق</span></button>
+      <button class="btn-flat bg-dark" onclick="goAnaPage(1)"><svg class="svg-ico"><use href="#ico-chevrons-right"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<section id="view-migration" class="view">
+  <div class="container">
+    <div class="hero-card">
+      <h2><svg class="svg-ico" style="width:20px;height:20px;color:#2DD4BF"><use href="#ico-import"/></svg><span>سجل المراجعة - ترحيل وفهرسة البيانات الجمركية</span></h2>
+      <p>استيراد الملفات، المطابقة، وإنشاء الجداول المرجعية الآلية</p>
+    </div>
+    <div class="white-card">
+      <div class="white-card-title"><svg class="svg-ico" style="color:var(--teal)"><use href="#ico-layers"/></svg><span>ملخص المجموعات وعدد السجلات الجاهزة للتحليل</span></div>
+      <div class="table-wrap" style="max-height:200px"><table><thead><tr><th>اسم المجموعة</th><th>عدد السجلات</th></tr></thead><tbody id="mig-summary-tbody"></tbody></table></div>
+    </div>
+    <div class="grid-2x2">
+      <button class="card-3d teal" onclick="openMigrationGroupModal()"><svg class="svg-ico svg-ico-lg"><use href="#ico-import"/></svg><div class="t">اختيار وترحيل ملف</div><div class="s">استيراد وتخزين في قاعدة البيانات</div></button>
+      <button class="card-3d blue" onclick="showView('analytics')"><svg class="svg-ico svg-ico-lg"><use href="#ico-analytics"/></svg><div class="t">الانتقال للتحليل</div><div class="s">فتح شاشة الاستعراض والتجميع</div></button>
+    </div>
+    <button class="btn-back-full" onclick="showView('home')"><svg class="svg-ico"><use href="#ico-home"/></svg><span>العودة للرئيسية</span></button>
+  </div>
+</section>
+
+<section id="view-settings" class="view">
+  <div class="container">
+    <div class="hero-card" style="padding:16px"><h2><svg class="svg-ico" style="width:20px;height:20px;color:#38BDF8"><use href="#ico-sliders"/></svg><span>شاشة الإعدادات وتخصيص الأعمدة والصلاحيات</span></h2></div>
+    <div class="grid-2x2">
+      <button class="card-3d teal" onclick="openScreenSettingsModal()"><svg class="svg-ico svg-ico-lg"><use href="#ico-sliders"/></svg><div class="t">إعدادات الشاشة</div><div class="s">تخصيص وتوليد التقارير المجمعة</div></button>
+      <button class="card-3d orange" onclick="openManageLocksModal()"><svg class="svg-ico svg-ico-lg"><use href="#ico-lock"/></svg><div class="t">إدارة وصلاحيات</div><div class="s">قفل وفتح المجموعات المتاحة</div></button>
+      <button class="card-3d amber" onclick="resetCache()"><svg class="svg-ico svg-ico-lg"><use href="#ico-refresh"/></svg><div class="t">إعادة ضبط الكاش</div><div class="s">استعادة المخطط ومسح الذاكرة المؤقتة</div></button>
+      <button class="card-3d red" onclick="openTablesModal()"><svg class="svg-ico svg-ico-lg"><use href="#ico-database"/></svg><div class="t">استعراض أو حذف</div><div class="s">إدارة الجداول والتقارير في القاعدة</div></button>
+    </div>
+    <button class="btn-back-full" onclick="showView('home')"><svg class="svg-ico"><use href="#ico-home"/></svg><span>العودة للرئيسية</span></button>
+  </div>
+</section>
+
+<section id="view-raw" class="view">
+  <div class="raw-wrap">
+    <div class="raw-topbar">
+      <button class="btn-flat bg-green" onclick="exportRawExcel()"><svg class="svg-ico"><use href="#ico-excel"/></svg><span>تصدير Excel</span></button>
+      <strong id="raw-title" style="color:#FDE047;font-size:12.5px;text-align:center;flex:1">السجلات الخام</strong>
+      <button class="btn-flat bg-slate" onclick="showView('analytics')"><svg class="svg-ico"><use href="#ico-analytics"/></svg><span>العودة للتحليل</span></button>
+    </div>
+    <div class="table-wrap"><table><thead id="raw-thead"></thead><tbody id="raw-tbody"></tbody></table></div>
+  </div>
+</section>
+
+<div id="modal-mig-groups" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-mig-groups')">
+  <div class="kivy-modal"><div class="kivy-modal-line"></div><div class="kivy-modal-title"><svg class="svg-ico" style="color:#2DD4BF"><use href="#ico-layers"/></svg><span>اختر المجموعة التي سترحل إليها البيانات</span></div><div id="mig-groups-list" class="kivy-modal-body"></div><button class="kivy-btn bg-blue" style="margin-bottom:8px" onclick="openAddGroupModal()"><svg class="svg-ico"><use href="#ico-plus"/></svg><span>إضافة مجموعة جديدة</span></button><button class="kivy-btn bg-slate" onclick="closeModal('modal-mig-groups')"><svg class="svg-ico"><use href="#ico-close"/></svg><span>إغلاق</span></button></div>
+</div>
+
+<div id="modal-screen-settings" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-screen-settings')">
+  <div class="kivy-modal"><div class="kivy-modal-line"></div><div class="kivy-modal-title"><svg class="svg-ico" style="color:#38BDF8"><use href="#ico-sliders"/></svg><span>نافذة إعدادات الشاشة وتخصيص التجميع</span></div><div class="kivy-row" style="margin-bottom:10px"><span class="kivy-row-label" style="color:#FDE047;font-weight:700;flex:0.42">المجموعة المحددة:</span><select id="cfg-group-select" class="kivy-btn bg-dark" style="flex:0.58" onchange="onSettingsGroupChange()"></select></div><div class="kivy-inner-box" style="margin-bottom:12px"><div class="kivy-row"><span class="kivy-row-label">الصف 1: أعمدة التجميع:</span><button class="kivy-btn bg-teal" style="flex:1" onclick="openColumnsPicker('grouping')"><svg class="svg-ico"><use href="#ico-layers"/></svg><span>أعمدة التجميع...</span></button></div><div class="kivy-row"><span class="kivy-row-label">الصف 2: أعمدة التفاصيل:</span><button class="kivy-btn bg-blue" style="flex:1" onclick="openColumnsPicker('details')"><svg class="svg-ico"><use href="#ico-list-report"/></svg><span>أعمدة التفاصيل...</span></button></div><div class="kivy-row"><button id="btn-filter-col-pick" class="kivy-btn bg-dark" style="flex:1;color:#FDE047" onclick="openFilterColPicker()"><svg class="svg-ico"><use href="#ico-filter"/></svg><span>اختيار عمود الفلترة</span></button><button id="btn-filter-vals-pick" class="kivy-btn bg-teal" style="flex:1" onclick="openFilterValsPicker()"><svg class="svg-ico"><use href="#ico-filter"/></svg><span>فلترة محتوى العمود</span></button></div></div><button class="kivy-btn bg-teal" onclick="saveAndPromptReport()"><svg class="svg-ico"><use href="#ico-save"/></svg><span>حفظ وإغلاق</span></button></div>
+</div>
+
+<div id="modal-checklist" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-checklist')">
+  <div class="kivy-modal"><div class="kivy-modal-line"></div><div id="chk-modal-title" class="kivy-modal-title">اختيار الأعمدة</div><input id="chk-modal-search" class="kivy-input" placeholder="بحث سريع..." oninput="filterChecklistModal(this.value)" style="margin-bottom:8px" /><div class="kivy-row" style="margin-bottom:8px"><button class="kivy-btn bg-teal" style="flex:1" onclick="toggleChecklistAll(true)"><svg class="svg-ico"><use href="#ico-check"/></svg><span>تحديد الكل</span></button><button class="kivy-btn bg-red" style="flex:1" onclick="toggleChecklistAll(false)"><svg class="svg-ico"><use href="#ico-close"/></svg><span>إلغاء الكل</span></button></div><div id="chk-modal-list" class="kivy-modal-body"></div><button class="kivy-btn bg-green" onclick="saveChecklistModal()"><svg class="svg-ico"><use href="#ico-save"/></svg><span>حفظ</span></button></div>
+</div>
+
+<div id="modal-save-report" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-save-report')">
+  <div class="kivy-modal"><div class="kivy-modal-line"></div><div class="kivy-modal-title" style="color:#FDE047"><svg class="svg-ico"><use href="#ico-file-check"/></svg><span>عنوان التقرير / اسم الملف</span></div><input id="inp-report-title" class="kivy-input" placeholder="أدخل عنوان التقرير..." style="margin-bottom:12px" /><div class="kivy-row"><button class="kivy-btn bg-green" style="flex:1" onclick="confirmGenerateReport()"><svg class="svg-ico"><use href="#ico-save"/></svg><span>حفظ وتصدير</span></button><button class="kivy-btn bg-red" style="flex:1" onclick="closeModal('modal-save-report')"><svg class="svg-ico"><use href="#ico-close"/></svg><span>إلغاء</span></button></div></div>
+</div>
+
+<div id="modal-manage-locks" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-manage-locks')">
+  <div class="kivy-modal"><div class="kivy-modal-line"></div><div class="kivy-modal-title"><svg class="svg-ico" style="color:#FBBF24"><use href="#ico-lock"/></svg><span>إدارة المجموعات وصلاحيات القفل</span></div><button class="kivy-btn bg-warn" style="margin-bottom:12px" onclick="resetCache()"><svg class="svg-ico"><use href="#ico-refresh"/></svg><span>إعادة ضبط إعدادات الأعمدة ومسح الكاش فوراً</span></button><div id="locks-list" class="kivy-modal-body"></div><button class="kivy-btn bg-dark" onclick="closeModal('modal-manage-locks')"><svg class="svg-ico"><use href="#ico-close"/></svg><span>إغلاق</span></button></div>
+</div>
+
+<div id="modal-tables" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-tables')">
+  <div class="kivy-modal"><div class="kivy-modal-line"></div><div class="kivy-modal-title"><svg class="svg-ico" style="color:#F87171"><use href="#ico-database"/></svg><span>استعراض أو حذف الجداول والتقارير</span></div><div id="tables-list" class="kivy-modal-body"></div><button class="kivy-btn bg-dark" onclick="closeModal('modal-tables')"><svg class="svg-ico"><use href="#ico-close"/></svg><span>إغلاق</span></button></div>
+</div>
+
+<div id="modal-reports-picker" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-reports-picker')">
+  <div class="kivy-modal"><div class="kivy-modal-line"></div><div class="kivy-modal-title"><svg class="svg-ico" style="color:#2DD4BF"><use href="#ico-list-report"/></svg><span>عناوين التحليل والتقارير المجهزة مسبقاً</span></div><div id="reports-picker-list" class="kivy-modal-body"></div><button class="kivy-btn bg-red" onclick="closeModal('modal-reports-picker')"><svg class="svg-ico"><use href="#ico-close"/></svg><span>إغلاق</span></button></div>
+</div>
+
+<div id="modal-stage-action" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-stage-action')">
+  <div class="kivy-modal" style="max-width:340px;border:1px solid #38BDF8"><div id="stage-summary-txt" class="kivy-modal-title" style="color:#FDE047;font-size:12.5px"></div><button class="kivy-btn bg-teal" onclick="openStageRawNow()"><svg class="svg-ico"><use href="#ico-eye"/></svg><span>استعراض تفاصيل هذه المرحلة</span></button></div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script type="module" src="/src/bridge.js"></script>
+<script>
+function ico(name, extraClass = '') { return `<svg class="svg-ico ${extraClass}" aria-hidden="true"><use href="#ico-${name}"/></svg>`; }
+
+let state = {
+  kpis: null, reports: [], activeReport: null, fullRows: [], filteredRows: [],
+  groupingCols: [], displayCols: [], anaPage: 1, anaPageSize: 20,
+  selectedExportKeys: new Set(), cfgGroup: 'المجموعة الثانية',
+  cfgSchema: [], cfgData: { grouping: [], details: [], filter_col: '', filter_vals: [] },
+  checklistMode: '', pendingStageRow: null, rawRows: [], rawCols: [], rawTitle: 'سجلات خام'
+};
+
+function notify(msg) {
+  const t = document.getElementById('toast');
+  t.innerHTML = `${ico('shield-chart')} <span>${msg}</span>`;
+  t.style.display = 'inline-flex'; t.style.alignItems = 'center'; t.style.gap = '6px';
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.style.display = 'none', 2800);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+});
+
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  if (name === 'home') loadHome();
+  if (name === 'migration') loadMigrationSummary();
+  if (name === 'analytics' && !state.activeReport) loadLatestReport();
+}
+
+async function loadHome() {
+  try {
+    const data = await window.api('/kpis');
+    state.kpis = data;
+    document.getElementById('kpi-records').textContent = data.total_records || 0;
+    document.getElementById('kpi-groups').textContent = data.groups_count || 0;
+    document.getElementById('kpi-reports').textContent = data.reports_count || 0;
+  } catch (e) { notify(e.message); }
+}
+
+async function loadLatestReport() {
+  try {
+    const data = await window.api('/reports');
+    state.reports = data.reports || [];
+    if (state.reports.length) loadReportByMeta(state.reports[0]);
+  } catch (e) { notify(e.message); }
+}
+
+async function openReportsPickerModal() {
+  try {
+    const data = await window.api('/reports');
+    state.reports = data.reports || [];
+    const box = document.getElementById('reports-picker-list');
+    box.innerHTML = '';
+    if (!state.reports.length) {
+      box.innerHTML = '<div style="text-align:center;color:#FDE047;padding:12px">لا توجد تقارير مجهزة! قم بإنشائها من الإعدادات</div>';
+    } else {
+      state.reports.forEach(r => {
+        const btn = document.createElement('button');
+        btn.className = 'kivy-btn bg-dark';
+        btn.innerHTML = `${ico('file-check')} <span>${r.report_title} (${r.record_count})</span>`;
+        btn.onclick = () => { closeModal('modal-reports-picker'); loadReportByMeta(r); };
+        box.appendChild(btn);
+      });
+    }
+    openModal('modal-reports-picker');
+  } catch (e) { notify(e.message); }
+}
+
+async function loadReportByMeta(meta) {
+  state.activeReport = meta;
+  state.selectedExportKeys.clear();
+  try {
+    const data = await window.api(`/report_data?table=${encodeURIComponent(meta.table_name)}`);
+    state.groupingCols = data.grouping_cols || [];
+    state.displayCols = data.columns || [];
+    state.fullRows = data.rows || [];
+    state.filteredRows = state.fullRows.slice();
+    state.anaPage = 1;
+    const colSel = document.getElementById('ana-search-col');
+    colSel.innerHTML = '<option value="">الكل</option>';
+    state.groupingCols.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; colSel.appendChild(o); });
+    document.getElementById('ana-title-text').textContent = meta.report_title;
+    renderAnalyticsTable();
+  } catch (e) { notify(e.message); }
+}
+
+function applyAnalyticsFilter() {
+  const q = document.getElementById('ana-search').value.trim().toLowerCase();
+  const col = document.getElementById('ana-search-col').value;
+  if (!q) state.filteredRows = state.fullRows.slice();
+  else {
+    const cols = col ? [col] : state.groupingCols;
+    state.filteredRows = state.fullRows.filter(r => cols.some(c => String(r[c] ?? '').toLowerCase().includes(q)));
+  }
+  state.anaPage = 1;
+  renderAnalyticsTable();
+}
+
+function clearAnalyticsSearch() { document.getElementById('ana-search').value = ''; applyAnalyticsFilter(); }
+function getRowKey(r) { return state.groupingCols.map(c => r[c] ?? '').join('||') + '||' + (r['من_تاريخ'] ?? '') + '||' + (r['إلى_تاريخ'] ?? ''); }
+
+function renderAnalyticsTable() {
+  const thead = document.getElementById('ana-thead');
+  const tbody = document.getElementById('ana-tbody');
+  const cols = state.displayCols;
+  const totalPages = Math.max(1, Math.ceil(state.filteredRows.length / state.anaPageSize));
+  if (state.anaPage > totalPages) state.anaPage = totalPages;
+  const start = (state.anaPage - 1) * state.anaPageSize;
+  const pageRows = state.filteredRows.slice(start, start + state.anaPageSize);
+
+  thead.innerHTML = '<tr>' + cols.map(c => `<th>${c}</th>`).join('') + `<th><button class="btn-flat bg-teal" style="padding:4px 8px" onclick="togglePageExport()">${ico('check')} <span>تصدير</span></button></th></tr>`;
+
+  const spans = {};
+  state.groupingCols.forEach((col, cIdx) => {
+    spans[col] = new Array(pageRows.length).fill(1);
+    let r = 0;
+    while (r < pageRows.length) {
+      let end = r;
+      while (end + 1 < pageRows.length) {
+        const same = String(pageRows[end + 1][col] ?? '-') === String(pageRows[r][col] ?? '-');
+        let anc = true;
+        for (let p = 0; p < cIdx; p++) {
+          const pc = state.groupingCols[p];
+          if (String(pageRows[end + 1][pc] ?? '-') !== String(pageRows[r][pc] ?? '-')) { anc = false; break; }
+        }
+        if (same && anc) end++; else break;
+      }
+      spans[col][r] = end - r + 1;
+      for (let k = r + 1; k <= end; k++) spans[col][k] = 0;
+      r = end + 1;
+    }
+  });
+  if (state.groupingCols[0] && cols.includes('إجمالي حالات البند')) spans['إجمالي حالات البند'] = spans[state.groupingCols[0]].slice();
+
+  tbody.innerHTML = '';
+  pageRows.forEach((row, rIdx) => {
+    const tr = document.createElement('tr');
+    tr.className = 'clickable';
+    const rKey = getRowKey(row);
+    const isSel = state.selectedExportKeys.has(rKey);
+    let html = '';
+    cols.forEach(c => {
+      if (spans[c]) {
+        const sp = spans[c][rIdx];
+        if (sp === 0) return;
+        html += `<td rowspan="${sp}" style="font-weight:${sp>1||c==='إجمالي حالات البند'?'700':'400'}" onclick="openStageModal(${start + rIdx})">${row[c] ?? '-'}</td>`;
+      } else {
+        html += `<td onclick="openStageModal(${start + rIdx})">${row[c] ?? '-'}</td>`;
+      }
+    });
+    html += `<td><button class="exp-chk-btn ${isSel ? 'checked' : ''}" onclick="toggleRowExport(event, '${rKey.replace(/'/g, "\\'")}')">${isSel ? ico('check') : ''}</button></td>`;
+    tr.innerHTML = html;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('ana-page-info').textContent = `${state.anaPage} of ${totalPages}`;
+}
+
+function toggleRowExport(ev, key) { ev.stopPropagation(); if (state.selectedExportKeys.has(key)) state.selectedExportKeys.delete(key); else state.selectedExportKeys.add(key); renderAnalyticsTable(); }
+function togglePageExport() {
+  const start = (state.anaPage - 1) * state.anaPageSize;
+  const keys = state.filteredRows.slice(start, start + state.anaPageSize).map(getRowKey);
+  const allSel = keys.every(k => state.selectedExportKeys.has(k));
+  keys.forEach(k => allSel ? state.selectedExportKeys.delete(k) : state.selectedExportKeys.add(k));
+  renderAnalyticsTable();
+}
+function changeAnaPage(d) { goAnaPage(state.anaPage + d); }
+function goAnaPage(p) { const totalPages = Math.max(1, Math.ceil(state.filteredRows.length / state.anaPageSize)); state.anaPage = Math.max(1, Math.min(totalPages, p)); renderAnalyticsTable(); }
+function jumpAnaPage() { const v = parseInt(document.getElementById('ana-jump-input').value, 10); if (!isNaN(v)) goAnaPage(v); }
+
+function openStageModal(idx) {
+  const row = state.filteredRows[idx];
+  if (!row) return;
+  state.pendingStageRow = row;
+  const parts = state.groupingCols.slice(0, 2).map(c => `${c}: ${row[c] ?? '-'}`);
+  parts.push(`العدد: ${row['العدد_التكرار'] ?? '-'}`);
+  document.getElementById('stage-summary-txt').innerHTML = `${ico('eye')} <span>${parts.join(' | ')}</span>`;
+  openModal('modal-stage-action');
+}
+
+async function openStageRawNow() {
+  closeModal('modal-stage-action');
+  if (!state.activeReport || !state.pendingStageRow) return;
+  notify('جاري جلب السجلات التفصيلية...');
+  try {
+    const data = await window.api('/stage_raw', 'POST', { group_name: state.activeReport.group_name, grouping_cols: state.groupingCols, row_dict: state.pendingStageRow });
+    state.rawRows = data.rows || []; state.rawCols = data.columns || [];
+    state.rawTitle = `${state.activeReport.report_title} (${state.rawRows.length} سجل خام)`;
+    document.getElementById('raw-title').textContent = state.rawTitle;
+    document.getElementById('raw-thead').innerHTML = '<tr>' + state.rawCols.map(c => `<th>${c}</th>`).join('') + '</tr>';
+    document.getElementById('raw-tbody').innerHTML = state.rawRows.slice(0, 250).map(r => '<tr>' + state.rawCols.map(c => `<td>${r[c] ?? '-'}</td>`).join('') + '</tr>').join('');
+    showView('raw');
+  } catch (e) { notify(e.message); }
+}
+
+async function exportGroupedExcel() {
+  if (!state.activeReport || !state.filteredRows.length) { notify('لا توجد بيانات للتصدير'); return; }
+  const rowsToExport = state.selectedExportKeys.size ? state.filteredRows.filter(r => state.selectedExportKeys.has(getRowKey(r))) : state.filteredRows;
+  try {
+    const res = await window.api('/export_grouped', 'POST', { report_title: state.activeReport.report_title, grouping_cols: state.groupingCols, rows: rowsToExport });
+    notify('تم التصدير بنجاح');
+  } catch (e) { notify(e.message); }
+}
+
+async function exportRawExcel() {
+  if (!state.rawRows.length) { notify('لا توجد سجلات خام للتصدير'); return; }
+  try {
+    await window.api('/export_raw', 'POST', { title: state.rawTitle, columns: state.rawCols, rows: state.rawRows });
+    notify('تم التصدير بنجاح');
+  } catch (e) { notify(e.message); }
+}
+
+async function loadMigrationSummary() {
+  try {
+    const data = await window.api('/kpis');
+    state.kpis = data;
+    document.getElementById('mig-summary-tbody').innerHTML = (data.groups_summary || []).map(g =>
+      `<tr><td style="font-weight:700">${ico('layers')} <span>${g.group_name}</span></td><td style="font-weight:700;color:var(--teal)">${g.records_count}</td></tr>`
+    ).join('');
+  } catch (e) { notify(e.message); }
+}
+
+async function openMigrationGroupModal() {
+  try {
+    const data = await window.api('/kpis');
+    const box = document.getElementById('mig-groups-list');
+    box.innerHTML = '';
+    (data.groups_summary || []).filter(g => !g.is_locked).forEach(g => {
+      const esc = g.group_name.replace(/'/g, "\\'");
+      const row = document.createElement('div');
+      row.className = 'kivy-row';
+      row.innerHTML = `
+        <button class="kivy-btn bg-dark" style="flex:0.53" onclick="window.startFileBrowser('${esc}')">${ico('import')} <span>ترحيل إلى: ${g.group_name}</span></button>
+        <button class="kivy-btn bg-teal" style="flex:0.23" onclick="renameGroupPrompt('${esc}')">${ico('edit')} <span>تعديل</span></button>
+        <button class="kivy-btn bg-red" style="flex:0.24" onclick="deleteGroupConfirm('${esc}')">${ico('trash')} <span>حذف</span></button>
+      `;
+      box.appendChild(row);
+    });
+    openModal('modal-mig-groups');
+  } catch (e) { notify(e.message); }
+}
+
+async function openAddGroupModal() {
+  const name = prompt('أدخل اسم المجموعة الجديدة:');
+  if (!name || !name.trim()) return;
+  try { await window.api('/groups', 'POST', { group_name: name.trim() }); notify('تمت إضافة المجموعة بنجاح'); openMigrationGroupModal(); loadMigrationSummary(); }
+  catch (e) { notify(e.message); }
+}
+
+async function renameGroupPrompt(oldName) {
+  const newName = prompt(`تعديل اسم المجموعة [${oldName}] إلى:`, oldName);
+  if (!newName || !newName.trim() || newName.trim() === oldName) return;
+  try { await window.api('/groups/rename', 'POST', { old_name: oldName, new_name: newName.trim() }); notify('تم تعديل اسم المجموعة بنجاح'); openMigrationGroupModal(); loadMigrationSummary(); }
+  catch (e) { notify(e.message); }
+}
+
+async function deleteGroupConfirm(groupName) {
+  if (!confirm(`تأكيد حذف المجموعة [${groupName}] وجميع جداولها وتقاريرها نهائياً؟`)) return;
+  try { await window.api('/groups/delete', 'POST', { group_name: groupName }); notify('تم حذف المجموعة بنجاح'); openMigrationGroupModal(); loadMigrationSummary(); }
+  catch (e) { notify(e.message); }
+}
+
+async function openScreenSettingsModal() {
+  try {
+    const kpis = await window.api('/kpis');
+    const sel = document.getElementById('cfg-group-select');
+    sel.innerHTML = '';
+    (kpis.groups_summary || []).forEach(g => { const o = document.createElement('option'); o.value = g.group_name; o.textContent = g.group_name; sel.appendChild(o); });
+    if ((kpis.groups_summary || []).some(g => g.group_name === state.cfgGroup)) sel.value = state.cfgGroup;
+    await onSettingsGroupChange();
+    openModal('modal-screen-settings');
+  } catch (e) { notify(e.message); }
+}
+
+async function onSettingsGroupChange() {
+  state.cfgGroup = document.getElementById('cfg-group-select').value;
+  const data = await window.api(`/group_config?group_name=${encodeURIComponent(state.cfgGroup)}`);
+  state.cfgSchema = data.schema_columns || [];
+  state.cfgData = data.config || { grouping: [], details: [], filter_col: '', filter_vals: [] };
+  updateFilterButtonsUI();
+}
+
+function updateFilterButtonsUI() {
+  document.getElementById('btn-filter-col-pick').innerHTML = `${ico('filter')} <span>${state.cfgData.filter_col || 'اختيار عمود الفلترة'}</span>`;
+  const cnt = (state.cfgData.filter_vals || []).length;
+  document.getElementById('btn-filter-vals-pick').innerHTML = `${ico('filter')} <span>${cnt ? `القيم (${cnt})` : 'فلترة محتوى العمود'}</span>`;
+}
+
+function openColumnsPicker(mode) {
+  state.checklistMode = mode;
+  document.getElementById('chk-modal-title').innerHTML = `${ico('sliders')} <span>${mode === 'grouping' ? 'تخصيص: أعمدة التجميع' : 'تخصيص: أعمدة التفاصيل'}</span>`;
+  document.getElementById('chk-modal-search').value = '';
+  renderChecklistItems(state.cfgSchema, new Set(state.cfgData[mode] || []));
+  openModal('modal-checklist');
+}
+
+function openFilterColPicker() {
+  state.checklistMode = 'filter_col';
+  document.getElementById('chk-modal-title').innerHTML = `${ico('filter')} <span>اختر عمود الفلترة</span>`;
+  document.getElementById('chk-modal-search').value = '';
+  document.getElementById('chk-modal-list').innerHTML = state.cfgSchema.map(c => `<button class="kivy-btn ${c === state.cfgData.filter_col ? 'bg-blue' : 'bg-dark'}" data-label="${c.toLowerCase()}" onclick="pickFilterCol('${c.replace(/'/g, "\\'")}')">${ico('filter')} <span>${c}</span></button>`).join('');
+  openModal('modal-checklist');
+}
+
+function pickFilterCol(col) { if (state.cfgData.filter_col !== col) { state.cfgData.filter_col = col; state.cfgData.filter_vals = []; } updateFilterButtonsUI(); closeModal('modal-checklist'); }
+
+async function openFilterValsPicker() {
+  if (!state.cfgData.filter_col) { notify('يرجى اختيار عمود الفلترة أولاً'); return; }
+  try {
+    const data = await window.api(`/column_values?group_name=${encodeURIComponent(state.cfgGroup)}&col_name=${encodeURIComponent(state.cfgData.filter_col)}`);
+    const vals = data.values || [];
+    if (!vals.length) { notify('لا توجد بيانات متاحة لهذا العمود'); return; }
+    state.checklistMode = 'filter_vals';
+    document.getElementById('chk-modal-title').innerHTML = `${ico('filter')} <span>فلترة محتوى: [${state.cfgData.filter_col}]</span>`;
+    document.getElementById('chk-modal-search').value = '';
+    const sel = new Set((state.cfgData.filter_vals && state.cfgData.filter_vals.length) ? state.cfgData.filter_vals : vals);
+    renderChecklistItems(vals.slice(0, 200), sel);
+    openModal('modal-checklist');
+  } catch (e) { notify(e.message); }
+}
+
+function renderChecklistItems(items, selectedSet) {
+  document.getElementById('chk-modal-list').innerHTML = items.map(v => `<div class="chk-row" data-label="${String(v).toLowerCase()}"><label><input type="checkbox" value="${String(v).replace(/"/g, '&quot;')}" ${selectedSet.has(v) ? 'checked' : ''} /><span>${v}</span></label></div>`).join('');
+}
+
+function filterChecklistModal(q) { const low = q.trim().toLowerCase(); document.querySelectorAll('#chk-modal-list > *').forEach(el => { el.style.display = (!low || (el.dataset.label || '').includes(low)) ? '' : 'none'; }); }
+function toggleChecklistAll(checked) { document.querySelectorAll('#chk-modal-list input[type="checkbox"]').forEach(cb => { if (cb.closest('.chk-row').style.display !== 'none') cb.checked = checked; }); }
+
+async function saveChecklistModal() {
+  if (state.checklistMode === 'filter_col') { closeModal('modal-checklist'); return; }
+  const checked = Array.from(document.querySelectorAll('#chk-modal-list input[type="checkbox"]:checked')).map(i => i.value);
+  state.cfgData[state.checklistMode] = checked;
+  updateFilterButtonsUI();
+  await window.api('/save_group_config', 'POST', { group_name: state.cfgGroup, config: state.cfgData });
+  closeModal('modal-checklist');
+  notify(`تم حفظ (${checked.length}) عنصر بنجاح`);
+}
+
+function saveAndPromptReport() { closeModal('modal-screen-settings'); document.getElementById('inp-report-title').value = `Report_${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '_')}`; openModal('modal-save-report'); }
+
+async function confirmGenerateReport() {
+  const title = document.getElementById('inp-report-title').value.trim();
+  if (!title) { notify('أدخل عنوان التقرير'); return; }
+  closeModal('modal-save-report');
+  notify('جاري التجميع الزمني وحفظ التقرير...');
+  try {
+    const res = await window.api('/generate_report', 'POST', { group_name: state.cfgGroup, report_title: title, grouping_cols: state.cfgData.grouping, detail_cols: state.cfgData.details });
+    notify(`تم توليد وحفظ التقرير (${res.record_count} مرحلة)`);
+  } catch (e) { notify(e.message); }
+}
+
+async function openManageLocksModal() {
+  try {
+    const data = await window.api('/kpis');
+    const box = document.getElementById('locks-list');
+    box.innerHTML = '';
+    (data.groups_summary || []).forEach(g => {
+      const esc = g.group_name.replace(/'/g, "\\'");
+      const row = document.createElement('div');
+      row.className = 'kivy-row';
+      row.innerHTML = `<span class="kivy-row-label" style="text-align:center">${g.is_locked ? ico('lock') : ico('unlock')} <span>${g.group_name} (${g.is_locked ? 'مقفلة' : 'مفتوحة'})</span></span><button class="kivy-btn ${g.is_locked ? 'bg-teal' : 'bg-red'}" style="min-width:95px" onclick="toggleLock('${esc}')">${g.is_locked ? ico('unlock') + ' فتح' : ico('lock') + ' قفل'}</button>`;
+      box.appendChild(row);
+    });
+    openModal('modal-manage-locks');
+  } catch (e) { notify(e.message); }
+}
+
+async function toggleLock(groupName) { try { await window.api('/groups/toggle_lock', 'POST', { group_name: groupName }); openManageLocksModal(); } catch (e) { notify(e.message); } }
+async function resetCache() { try { await window.api('/reset_cache', 'POST', {}); notify('تمت إعادة ضبط المخطط ومسح الكاش بنجاح'); } catch (e) { notify(e.message); } }
+
+async function openTablesModal() {
+  try {
+    const data = await window.api('/tables');
+    document.getElementById('tables-list').innerHTML = (data.tables || []).map(t => `<div class="kivy-row"><span class="kivy-row-label" style="overflow:hidden;text-overflow:ellipsis">${ico('database')} <span>${t}</span></span><button class="kivy-btn bg-red" onclick="dropTableNow('${t.replace(/'/g, "\\'")}')">${ico('trash')} <span>حذف</span></button></div>`).join('');
+    openModal('modal-tables');
+  } catch (e) { notify(e.message); }
+}
+
+async function dropTableNow(tName) { if (!confirm(`حذف الجدول [${tName}]؟`)) return; try { await window.api('/tables/drop', 'POST', { table_name: tName }); notify('تم حذف الجدول'); openTablesModal(); } catch (e) { notify(e.message); } }
+
+window.addEventListener('DOMContentLoaded', () => { loadHome(); });
+</script>
+</body>
+</html>
