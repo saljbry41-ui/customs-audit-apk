@@ -82,8 +82,15 @@ export const ReportEngine = {
 
     let rawRows = [];
     for (const tbl of tables) {
-      const res = await db.query(`SELECT * FROM [${tbl}];`);
-      if (res.values?.length) rawRows = rawRows.concat(res.values);
+      let offset = 0;
+      while (true) {
+        const res = await db.query(`SELECT * FROM [${tbl}] LIMIT 500 OFFSET ${offset};`);
+        const chunk = res.values || [];
+        if (!chunk.length) break;
+        rawRows = rawRows.concat(chunk);
+        if (chunk.length < 500) break;
+        offset += 500;
+      }
     }
     if (!rawRows.length) throw new Error(`لا توجد سجلات خام لتجميعها في [${groupName}].`);
 
