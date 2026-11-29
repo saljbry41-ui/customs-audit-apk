@@ -70,7 +70,7 @@ export const ReportEngine = {
       return { statement: insertSql, values: vals };
     });
 
-    await db.executeSet(statements);
+    for (const st of statements) { await db.run(st.statement, st.values); }
     return { migrated_rows: rows.length, table_name: tblName };
   },
 
@@ -160,7 +160,7 @@ export const ReportEngine = {
 
     const placeholders = cols.map(() => '?').join(',');
     const sql = `INSERT INTO [${tableName}] (${cols.map(c => `[${c}]`).join(',')}) VALUES (${placeholders});`;
-    await db.executeSet(rows.map(r => ({ statement: sql, values: cols.map(c => String(r[c] ?? '-')) })));
+    for (const r of rows) { await db.run(sql, cols.map(c => String(r[c] ?? '-'))); }
 
     const nowStr = new Date().toISOString().slice(0, 19).replace('T', ' ');
     await db.run(
